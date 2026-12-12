@@ -98,7 +98,6 @@ export default function RootLayout({
           </>
         )}
       </head>
-      {isProduction && <GoogleTagManager gtmId="GTM-PZRT52KL" />}
       <body
         className={`${bodySans.variable} ${geistMono.variable} antialiased bg-paper text-ink`}
       >
@@ -115,6 +114,7 @@ export default function RootLayout({
           </noscript>
         )}
         {/* End Google Tag Manager (noscript) */}
+        {isProduction && <GoogleTagManager gtmId="GTM-PZRT52KL" />}
         <Header />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
