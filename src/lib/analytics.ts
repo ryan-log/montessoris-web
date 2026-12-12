@@ -1,4 +1,5 @@
 import { sendGTMEvent } from "@next/third-parties/google"
+import type { CounselErrorCode } from "@/features/counsel/chatApi"
 
 /**
  * GA4 이벤트 계측 헬퍼 (GTM `dataLayer` 경유).
@@ -59,9 +60,14 @@ export function trackCounselReplyReceived(index: number) {
   track("counsel_reply_received", { counsel_message_index: index })
 }
 
+/** 첫 정상 답변만 보내 상담 시작과 같은 단위로 비교한다. */
+export function trackCounselFirstReplyReceived(resumed: boolean) {
+  track("counsel_first_reply_received", { counsel_resumed: resumed })
+}
+
 /** 상담 응답 실패 (품질 지표). */
-export function trackCounselError(message: string) {
-  track("counsel_error", { counsel_error_message: message.slice(0, 100) })
+export function trackCounselError(code: CounselErrorCode) {
+  track("counsel_error", { counsel_error_code: code })
 }
 
 /** "새 대화" 로 세션 초기화. */
@@ -120,5 +126,14 @@ export function trackBlogRead(
     content_slug: slug,
     content_title: title,
     read_trigger: trigger,
+  })
+}
+
+export function trackBlogNextClick(slug: string, destination: string, position: "related" | "material") {
+  track("blog_next_click", {
+    content_type: "blog",
+    content_slug: slug,
+    destination_slug: destination,
+    link_position: position,
   })
 }

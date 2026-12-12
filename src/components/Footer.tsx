@@ -22,7 +22,7 @@ export default function Footer() {
           <div>
             <span className="font-display text-2xl font-semibold text-paper tracking-tight mb-4 block">몬테소리</span>
             <p className="max-w-sm leading-relaxed text-moss-light/90">
-              {dict.hero.subtitle.split('\n')[0]}
+              집에서 실천할 수 있는 몬테소리 교육과 교구를 소개합니다.
             </p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-8">
@@ -34,9 +34,9 @@ export default function Footer() {
             </div>
             <div className="space-y-3 text-sm">
               <h4 className="text-paper font-mono text-xs uppercase tracking-[0.14em] mb-4">체험 및 가이드</h4>
-              <Link href="/experience" className="block hover:text-paper transition-colors">교구 가이드 (3D 체험)</Link>
-              <Link href="/blog" className="block hover:text-paper transition-colors">몬테소리 육아 블로그</Link>
-              <Link href="/counsel" className="block hover:text-paper transition-colors">24시간 무료 AI 상담</Link>
+              <Link href="/blog/" className="block hover:text-paper transition-colors">연령·주제별 글 찾기</Link>
+              <Link href="/experience/" className="block hover:text-paper transition-colors">교구 가이드 (3D 체험)</Link>
+              <Link href="/counsel/" className="block hover:text-paper transition-colors">AI 육아 도구</Link>
             </div>
             <div className="space-y-3 text-sm">
               <h4 className="text-paper font-mono text-xs uppercase tracking-[0.14em] mb-4">약관</h4>

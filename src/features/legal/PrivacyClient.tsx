@@ -15,15 +15,15 @@ export default function PrivacyClient() {
               <p>본 개인정보처리방침은 몬테소리(이하 &apos;회사&apos;)가 운영하는 웹사이트 이용자의 개인정보를 보호하고 관련 법령을 준수하기 위해 수립되었습니다.</p>
               
               <h2 className="text-xl font-semibold text-ink mt-8">1. 수집하는 개인정보 항목</h2>
-              <p>회사는 문의하기 서비스 제공을 위해 아래와 같은 개인정보를 수집할 수 있습니다.</p>
+              <p>AI 육아 도구를 사용하면 보호자가 입력한 내용과 대화 연결에 필요한 브라우저 키 및 대화 식별자가 상담 서버에 전송됩니다. 브라우저에는 대화 복원과 이용 제한에 사용하는 키가 저장됩니다.</p>
               <ul className="list-disc pl-5">
-                <li>필수항목: 이름, 이메일 주소, 문의 내용</li>
+                <li>이름, 연락처, 주소, 아이의 건강 정보는 입력하지 마세요.</li>
               </ul>
 
               <h2 className="text-xl font-semibold text-ink mt-8">2. 개인정보의 수집 및 이용 목적</h2>
-              <p>회사는 수집한 개인정보를 다음의 목적을 위해 활용합니다.</p>
+              <p>도구는 답변 제공과 이전 대화 연결을 위해 입력을 처리합니다. Google Analytics에는 글 읽기나 도구 작동 여부와 같은 이용 이벤트를 전송할 수 있습니다.</p>
               <ul className="list-disc pl-5">
-                <li>고객 문의에 대한 답변 및 상담 서비스 제공</li>
+                <li>대화 내용과 대화 식별자는 분석 이벤트에서 제외합니다.</li>
               </ul>
 
               <h2 className="text-xl font-semibold text-ink mt-8">3. 광고 및 쿠키(Cookie) 사용 안내</h2>
@@ -35,7 +35,7 @@ export default function PrivacyClient() {
               </ul>
 
               <h2 className="text-xl font-semibold text-ink mt-8">4. 개인정보의 보유 및 이용기간</h2>
-              <p>원칙적으로 개인정보 수집 및 이용목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다. 단, 관계법령의 규정에 의하여 보존할 필요가 있는 경우 일정 기간 보관합니다.</p>
+              <p>AI 도구의 새 대화를 누르면 현재 브라우저에서 이전 대화의 연결을 해제합니다. 브라우저의 사이트 데이터에서 저장된 키를 지울 수 있습니다. 서버에 전송된 대화는 브라우저 저장 정보와 별도로 처리됩니다.</p>
             </>
           ) : (
             <>

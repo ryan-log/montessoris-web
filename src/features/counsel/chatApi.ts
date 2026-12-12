@@ -1,10 +1,22 @@
 import { API_BASE_URL, SITE_CODE } from './counselConfig';
-import { CLIENT_SESSION_KEY } from './chatStorage';
+import { getClientSessionKey } from './chatStorage';
 
 export interface ChatReply {
   sessionId: string | null;
   content: string;
   followUps: string[];
+  hasAnswer: boolean;
+}
+
+export type CounselErrorCode =
+  | 'network' | 'timeout' | 'unavailable' | 'rate_limited'
+  | 'invalid_request' | 'invalid_response' | 'server' | 'unexpected';
+
+export class CounselRequestError extends Error {
+  constructor(readonly code: CounselErrorCode, message: string) {
+    super(message);
+    this.name = 'CounselRequestError';
+  }
 }
 
 export interface HistoryMessage {
@@ -57,7 +69,7 @@ export async function sendChatMessage({
   const url = `${API_BASE_URL}/api/sites/${encodeURIComponent(SITE_CODE)}/chat/completions`;
   const body = {
     sessionId: sessionId || null,
-    clientSessionKey: CLIENT_SESSION_KEY,
+    clientSessionKey: getClientSessionKey(),
     messages: [{ role: 'user', content: userMessage }],
   };
 
@@ -71,40 +83,39 @@ export async function sendChatMessage({
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new Error('상담 연결이 잠시 어려워요. 잠시 후 다시 시도해 주세요.');
+    throw new CounselRequestError('network', '상담 연결이 잠시 어려워요. 잠시 후 다시 시도해 주세요.');
   }
 
   if (response.status === 504 || response.status === 408) {
-    throw new Error('답변이 조금 늦어지고 있어요. 잠시 후 다시 보내주세요.');
+    throw new CounselRequestError('timeout', '답변이 조금 늦어지고 있어요. 잠시 후 다시 보내주세요.');
   }
   if (response.status === 503) {
-    throw new Error('상담이 잠시 점검 중이에요. 곧 다시 열릴게요.');
+    throw new CounselRequestError('unavailable', '상담이 잠시 점검 중이에요. 곧 다시 열릴게요.');
   }
   if (response.status === 429) {
-    throw new Error('잠깐 사이를 두고 다시 보내주실래요? 너무 빠르게 보내셨어요.');
+    throw new CounselRequestError('rate_limited', '잠깐 사이를 두고 다시 보내주실래요? 너무 빠르게 보내셨어요.');
   }
   if (response.status === 400) {
     // 같은 내용을 다시 보내도 또 거절되므로 "다시 시도" 대신 서버가 준 이유를 보여 준다.
-    throw new Error(await invalidRequestMessage(response));
+    throw new CounselRequestError('invalid_request', await invalidRequestMessage(response));
   }
   if (!response.ok) {
-    throw new Error('답변을 가져오지 못했어요. 다시 시도해 주세요.');
+    throw new CounselRequestError('server', '답변을 가져오지 못했어요. 다시 시도해 주세요.');
   }
 
-  let json: { sessionId?: string; content?: string } & Record<string, unknown>;
+  let json: { sessionId?: string; content?: string } | null;
   try {
     json = await response.json();
   } catch {
-    throw new Error('답변을 이해하지 못했어요. 다시 시도해 주세요.');
+    throw new CounselRequestError('invalid_response', '답변을 이해하지 못했어요. 다시 시도해 주세요.');
   }
 
+  const answer = typeof json?.content === 'string' ? json.content : '';
   return {
-    sessionId: json.sessionId ?? null,
-    content:
-      typeof json.content === 'string' && json.content.trim()
-        ? json.content
-        : '음… 지금은 답이 잘 떠오르지 않아요. 조금 다른 이야기를 들려주실 수 있을까요?',
+    sessionId: typeof json?.sessionId === 'string' ? json.sessionId : null,
+    content: answer.trim() ? answer : '음… 지금은 답이 잘 떠오르지 않아요. 조금 다른 이야기를 들려주실 수 있을까요?',
     followUps: extractFollowUps(json),
+    hasAnswer: Boolean(answer.trim()),
   };
 }
 

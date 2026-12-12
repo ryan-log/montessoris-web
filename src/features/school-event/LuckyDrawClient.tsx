@@ -36,7 +36,7 @@ const formatCount = (n: number) => n.toLocaleString("ko-KR")
 
 export default function LuckyDrawClient() {
   return (
-    <main style={layoutVars}>
+    <div style={layoutVars}>
       <style>{printCss}</style>
       <HeartSymbol />
 
@@ -87,7 +87,7 @@ export default function LuckyDrawClient() {
           </div>
         ))}
       </div>
-    </main>
+    </div>
   )
 }
 

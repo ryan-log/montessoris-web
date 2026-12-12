@@ -254,6 +254,7 @@ export function CounselPanel({
         <div className="flex items-end gap-2">
           <textarea
             ref={textareaRef}
+            aria-describedby="counsel-data-note"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
@@ -286,7 +287,7 @@ export function CounselPanel({
             </span>
           )}
           <br />
-          🔒 학부모님과 아이의 소중한 대화를 안전하게 지키기 위해, 대화 내용이 외부로 유출되지 않고 스스로 답변을 준비하는 안심 AI예요. 대화가 몰려 답변이 조금 늦어지더라도 너른 마음으로 양해해 주시면 감사하겠습니다. 😊
+          <span id="counsel-data-note">입력은 답변을 위해 AI 상담 서버로 전송됩니다. 아이의 이름, 연락처, 주소, 건강 정보는 입력하지 말아 주세요. <a href="/privacy/" className="underline">개인정보처리방침</a></span>
         </p>
       </div>
     </div>

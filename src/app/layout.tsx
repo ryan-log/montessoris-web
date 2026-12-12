@@ -1,7 +1,6 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
-import { Hahmlet, IBM_Plex_Sans_KR } from "next/font/google"
 import Header from "@/components/Header"
 import Footer from "@/components/Footer"
 import GoogleAdsense from "@/components/GoogleAdsense"
@@ -10,25 +9,12 @@ import CounselWidget from "@/features/counsel/CounselWidget"
 import { GoogleTagManager } from "@next/third-parties/google"
 import { absoluteUrl, siteConfig } from "@/lib/site"
 
-// Display: a high-contrast contemporary Korean serif — dignified, editorial.
-const displaySerif = Hahmlet({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-  // CJK fonts are split into hundreds of files. Preloading every split file
-  // creates a large number of high-priority requests; let unicode-range CSS
-  // load only the glyph subsets the current page actually needs.
-  preload: false,
-})
-
-// Body / UI: more character than Noto, highly legible at small sizes.
-const bodySans = IBM_Plex_Sans_KR({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Use the bundled font for Latin text and system Korean fonts for CJK.
+const bodySans = localFont({
+  src: "./fonts/GeistVF.woff",
+  weight: "100 900",
   variable: "--font-sans",
   display: "swap",
-  preload: false,
 })
 
 // Utility: measurements, eyebrows, age labels — the "precise materials" voice.
@@ -41,11 +27,11 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} | 24H 무료 AI 육아 상담 & 몬테소리 가이드`,
+    default: `${siteConfig.name} 교육 블로그`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
-  keywords: ["몬테소리", "AMS 몬테소리", "유아 교육", "부모 코칭", "준비된 환경", "몬테소리 교구"],
+  keywords: ["몬테소리", "유아 교육", "준비된 환경", "몬테소리 교구", "가정 활동"],
   authors: [{ name: siteConfig.name }],
   creator: siteConfig.name,
   publisher: siteConfig.name,
@@ -59,7 +45,7 @@ export const metadata: Metadata = {
     telephone: false,
   },
   openGraph: {
-    title: `${siteConfig.name} | 24H 무료 AI 육아 상담 & 몬테소리 가이드`,
+    title: `${siteConfig.name} 교육 블로그`,
     description: siteConfig.description,
     url: siteConfig.url,
     siteName: siteConfig.name,
@@ -68,15 +54,15 @@ export const metadata: Metadata = {
     images: [
       {
         url: absoluteUrl(siteConfig.ogImage),
-        width: 1600,
-        height: 1200,
-        alt: "낮은 원목 교구장과 아동용 가구가 배치된 몬테소리 교실",
+        width: 1250,
+        height: 782,
+        alt: "낮은 나무 선반 앞에서 아이가 블록을 옮기는 가정 활동 공간",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} | 24H 무료 AI 육아 상담 & 몬테소리 가이드`,
+    title: `${siteConfig.name} 교육 블로그`,
     description: siteConfig.description,
     images: [absoluteUrl(siteConfig.ogImage)],
   },
@@ -114,7 +100,7 @@ export default function RootLayout({
       </head>
       {isProduction && <GoogleTagManager gtmId="GTM-PZRT52KL" />}
       <body
-        className={`${displaySerif.variable} ${bodySans.variable} ${geistMono.variable} antialiased bg-paper text-ink`}
+        className={`${bodySans.variable} ${geistMono.variable} antialiased bg-paper text-ink`}
       >
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         {/* Google Tag Manager (noscript) */}
@@ -130,7 +116,7 @@ export default function RootLayout({
         )}
         {/* End Google Tag Manager (noscript) */}
         <Header />
-        {children}
+        <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
         <Suspense fallback={null}>
           <CounselWidget />

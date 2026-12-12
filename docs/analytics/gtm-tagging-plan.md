@@ -18,7 +18,7 @@
 | 로그인/CRM | 없음. 상담은 익명 `sessionId`를 localStorage에 보관 (개인식별 아님) |
 
 **최우선 목표(= GA4 key event로 셀 것):**
-1. **AI 상담 위젯 참여** — `counsel_conversation_started`
+1. **후속 글 탐색** — `blog_next_click`을 글 진입 단위로 중복 제거
 2. **콘텐츠(블로그) 소비 깊이** — `blog_read`
 3. **3D 교구 체험 참여** — `experience_complete`
 
@@ -49,14 +49,16 @@
 | 3 | `counsel_message_sent` | | 사용자가 메시지 전송 | `counsel_message_index`, `counsel_resumed` |
 | 4 | **`counsel_conversation_started`** | ✅ | 이번 방문 첫 전송 | `counsel_resumed` |
 | 5 | `counsel_reply_received` | | AI 응답 성공 | `counsel_message_index` |
-| 6 | `counsel_error` | | 응답 실패 | `counsel_error_message` |
+| 6 | `counsel_error` | | 응답 실패 | `counsel_error_code` |
 | 7 | `counsel_reset` | | "새 대화" | — |
 | 8 | `experience_start` | | 교구 씬 로드 성공 | `experience_material`, `experience_material_name` |
 | 9 | `experience_first_interaction` | | 첫 조각 배치 | `experience_material` |
 | 10 | **`experience_complete`** | ✅ | 교구 완성 | `experience_material`, `experience_pieces` |
 | 11 | `experience_load_failed` | | WebGL 미지원 등 | `experience_material` |
 | 12 | `blog_view` | | 글 진입 | `content_slug`, `content_title`, `content_date` |
-| 13 | **`blog_read`** | ✅ | 60% 스크롤 또는 45s 체류 | `content_slug`, `content_title`, `read_trigger` |
+| 13 | **`blog_read`** | ✅ | 본문 60% 도달 또는 보이는 동안 누적 45초 | `content_slug`, `content_title`, `read_trigger` |
+| 14 | `counsel_first_reply_received` | | 대화의 첫 정상 답변 | `counsel_resumed` |
+| 15 | `blog_next_click` | | 글이나 교구 다음 링크 선택 | `content_slug`, `destination_slug`, `link_position` |
 
 **페이지뷰**는 커스텀으로 보내지 않음. GA4 **Enhanced Measurement의 "브라우저 히스토리 기반 페이지뷰"**가 App Router 클라이언트 라우팅을 자동 집계함. → 수동 `page_view`를 추가하면 **이중 집계**되므로 금지.
 
@@ -79,7 +81,7 @@
 |  `counsel_resumed` | boolean | 신규 대화만 셀 땐 GA4에서 `=false`로 제한 | |
 | **counsel_reply_received** | | AI 응답 성공 | `useChatSession.ts` |
 | **counsel_error** | | 응답 실패 | `useChatSession.ts` (catch) |
-|  `counsel_error_message` | string | 오류 메시지(100자 컷) | |
+|  `counsel_error_code` | string | 고정 오류 코드 | |
 | **counsel_reset** | | "새 대화" 초기화 | `useChatSession.ts` `reset()` |
 | **experience_start** | | 씬 로드 성공 | `ExperienceClient.tsx` |
 |  `experience_material` | string | 교구 slug (`pink-tower` 등) | |
@@ -91,7 +93,7 @@
 | **blog_view** | | 글 진입 | `ArticleAnalytics.tsx` (mount) |
 |  `content_slug` / `content_title` / `content_date` | string | 글 식별/제목/발행일 | |
 |  `content_type` | string | 고정값 `blog` | |
-| **blog_read** ✅ | | 60% 스크롤 또는 45s 체류(글당 1회) | `ArticleAnalytics.tsx` |
+| **blog_read** ✅ | | 본문 60% 도달 또는 보이는 동안 누적 45초(글당 1회) | `ArticleAnalytics.tsx` |
 |  `read_trigger` | string | `scroll` \| `dwell` | |
 
 ---
@@ -111,7 +113,8 @@
 ### 4.2 변수 (Data Layer Variable, 버전2)
 
 각 파라미터 키마다 DLV 생성:
-`cta_location`, `counsel_surface`, `counsel_message_index`, `counsel_resumed`, `counsel_error_message`,
+`cta_location`, `counsel_surface`, `counsel_message_index`, `counsel_resumed`, `counsel_error_code`,
+`destination_slug`, `link_position`,
 `experience_material`, `experience_material_name`, `experience_pieces`,
 `content_slug`, `content_title`, `content_date`, `content_type`, `read_trigger`.
 
@@ -181,7 +184,7 @@
 | counsel_reply_received / error | 정상/네트워크 차단 상태 전송 | 각 분기에서 발화 |
 | experience_start / first_interaction / complete | /experience/pink-tower 진입 → 조각 배치 → 완성 | 순서대로, 완성 시 `experience_pieces` |
 | experience_load_failed | WebGL 미지원 브라우저 | 발화 |
-| blog_view / blog_read | 글 진입 → 60% 스크롤 또는 45초 | view 즉시, read 1회, `read_trigger` 정확 |
+| blog_view / blog_read | 글 진입 → 본문 60% 도달 또는 보이는 동안 누적 45초 | view 즉시, read 1회, `read_trigger` 정확 |
 | (페이지뷰) | 페이지 이동 | 라우팅마다 1회, **이중 집계 없음** |
 
 체크: 값에 PII 없음 · 이벤트명/파라미터명 snake_case 일치 · DebugView에 파라미터 도착.
@@ -209,3 +212,10 @@
 - 이벤트 파라미터에 PII/상담원문/sessionId를 넣지 않는다.
 - 이벤트명·파라미터명은 GA4 snake_case, 40자 이내.
 - key event 후보를 늘릴 땐 발화 빈도·의미를 확인(과다 집계 방지).
+
+## 리뉴얼 코드에서 확인할 계측
+
+- `counsel_first_reply_received`는 첫 정상 응답에서만 발화한다. 비어 있는 응답과 오류는 제외한다. `counsel_resumed=false`로 신규 대화를 집계한다.
+- `counsel_error_code`는 `network`, `timeout`, `unavailable`, `rate_limited`, `invalid_request`, `invalid_response`, `server`, `unexpected` 중 하나다. 원문 메시지나 입력값은 전송하지 않는다.
+- `blog_next_click`의 `destination_slug`는 대상 글 또는 교구의 slug, `link_position`은 `related` 또는 `material`이다. 같은 글 방문에서 같은 위치의 같은 대상을 여러 번 눌러도 1건으로 센다.
+- 글 찾기의 자유 입력은 로컬 브라우저 이력 상태에서 복원한다. 연령과 주제만 페이지 URL에 표시한다.

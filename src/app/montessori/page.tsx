@@ -9,9 +9,9 @@ import {
 } from "@/lib/structured-data"
 import { getDefinition } from "@/lib/definitions"
 
-const title = "몬테소리 교육이란? 철학과 준비된 환경"
+const title = "몬테소리 교육이란? 뜻과 집에서 시작하는 방법"
 const description =
-  "마리아 몬테소리의 교육 철학, 준비된 환경, 아이 중심 관찰, 교사의 역할을 부모가 이해하기 쉽게 정리했습니다."
+  "몬테소리 교육의 뜻과 준비된 환경, 활동을 고르는 아이와 관찰하는 어른의 역할을 알아보고 집에서 할 수 있는 첫 활동을 찾아보세요."
 
 export const metadata = createPageMetadata({ title, description, path: "/montessori/" })
 

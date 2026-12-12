@@ -35,8 +35,11 @@ export async function GET() {
     })
     .join("\n")
 
-  const latestPost = posts[0]
-  const lastBuildDate = latestPost ? new Date(latestPost.date).toUTCString() : new Date().toUTCString()
+  const latestChange = posts.reduce((current, post) => {
+    const changed = post.dateModified ?? post.date
+    return changed > current ? changed : current
+  }, "")
+  const lastBuildDate = latestChange ? new Date(latestChange).toUTCString() : new Date().toUTCString()
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">

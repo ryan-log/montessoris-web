@@ -13,6 +13,12 @@ import {
 
 type Feedback = { type: "success" | "error" | "info"; msg: string; key: number }
 
+const homeActivityPost: Record<MaterialSlug, string> = {
+  "pink-tower": "montessori-waiting-pink-tower",
+  "brown-stair": "montessori-materials-at-home",
+  "number-rods": "screen-time-number-rods",
+}
+
 export default function ExperienceClient({ material }: { material: MaterialSlug }) {
   const meta = getMaterial(material)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -107,13 +113,12 @@ export default function ExperienceClient({ material }: { material: MaterialSlug 
 
   if (failed) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-linen p-6 text-ink">
-        <div className="w-[min(440px,100%)] rounded-2xl border border-ink/10 bg-paper p-8 text-center shadow-[0_40px_80px_-40px_rgba(38,64,47,0.6)]">
-          <h1 className="font-display text-2xl font-medium">체험을 불러오지 못했어요</h1>
-          <p className="mt-3 leading-relaxed text-ink/70">
-            이 브라우저에서 3D(WebGL)를 사용할 수 없어요. 최신 브라우저에서 다시
-            시도하거나 다른 교구를 둘러보세요.
-          </p>
+      <div className="fixed inset-0 overflow-y-auto bg-linen p-5 text-ink">
+        <div className="mx-auto my-8 w-[min(520px,100%)] rounded-2xl border border-ink/10 bg-paper p-6 text-center shadow-[0_40px_80px_-40px_rgba(38,64,47,0.6)]">
+          <h1 className="font-display text-2xl font-medium">{meta.name} 가이드</h1>
+          <p className="mt-3 leading-relaxed text-ink/70">{meta.guide.definition}</p>
+          <h2 className="mt-5 font-display text-lg font-semibold">집에서 해보기</h2>
+          <p className="mt-2 leading-relaxed text-ink/75">{meta.guide.homeActivity}</p>
           <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             <Link
               href="/experience/"
@@ -122,10 +127,10 @@ export default function ExperienceClient({ material }: { material: MaterialSlug 
               교구 선반으로
             </Link>
             <Link
-              href="/"
+              href={`/blog/${homeActivityPost[material]}/`}
               className="rounded-md border border-ink/15 px-6 py-3 font-semibold text-ink transition-colors hover:border-sage/50"
             >
-              홈으로
+              관련 가정 활동 글
             </Link>
           </div>
         </div>
@@ -356,10 +361,10 @@ export default function ExperienceClient({ material }: { material: MaterialSlug 
                   </ul>
                 </div>
                 <Link
-                  href="/counsel/"
+                  href={`/blog/${homeActivityPost[material]}/`}
                   className="inline-flex items-center gap-1.5 font-semibold text-sage-deep transition-colors hover:text-pine"
                 >
-                  24시간 무료 AI 몬테소리 육아 상담으로 질문하기
+                  관련 가정 활동 글
                   <span aria-hidden>→</span>
                 </Link>
               </div>

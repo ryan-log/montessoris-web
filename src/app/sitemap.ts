@@ -11,27 +11,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const dict = getDictionary("ko");
   // 콘텐츠가 거의 고정된 정적/장점 페이지는 매 빌드마다 lastmod가 바뀌지 않도록 고정한다.
   const staticLastModified = new Date("2026-06-03");
+  const renewalLastModified = new Date("2026-12-12");
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { path: "", priority: 1 },
-    { path: "/montessori", priority: 0.8 },
+    { path: "", priority: 1, revised: true },
+    { path: "/montessori", priority: 0.8, revised: true },
     { path: "/programs", priority: 0.8 },
     { path: "/benefits", priority: 0.8 },
-    { path: "/blog", priority: 0.9, changeFrequency: "weekly" as const },
+    { path: "/blog", priority: 0.9, changeFrequency: "weekly" as const, revised: true },
     { path: "/counsel", priority: 0.9, changeFrequency: "weekly" as const },
     { path: "/experience", priority: 0.85, changeFrequency: "weekly" as const },
-    { path: "/privacy", priority: 0.3 },
+    { path: "/privacy", priority: 0.3, revised: true },
     { path: "/terms", priority: 0.3 },
   ].map((route) => ({
     url: `${baseUrl}${route.path}${route.path === "" ? "" : "/"}`,
-    lastModified: staticLastModified,
+    lastModified: route.revised ? renewalLastModified : staticLastModified,
     changeFrequency: route.changeFrequency || ("monthly" as const),
     priority: route.priority,
   }));
 
   const blogPosts = posts.map((post) => ({
     url: `${baseUrl}/blog/${post.id}/`,
-    lastModified: new Date(post.date),
+    lastModified: new Date(post.dateModified ?? post.date),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

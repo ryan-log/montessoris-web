@@ -175,7 +175,7 @@ export function articleJsonLd(post: PostData) {
     headline: post.title,
     description: post.description,
     datePublished: post.date,
-    dateModified: post.date,
+    ...(post.dateModified ? { dateModified: post.dateModified } : {}),
     mainEntityOfPage: absoluteUrl(canonicalPath),
     url: absoluteUrl(canonicalPath),
     author: {

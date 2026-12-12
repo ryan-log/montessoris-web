@@ -3,8 +3,8 @@ export const siteConfig = {
   alternateName: "montessoris.net",
   url: "https://montessoris.net",
   description:
-    "0-6세 아이의 자율성, 집중력, 독립성을 돕는 몬테소리 교육 정보와 가이드. 24시간 언제든 물어볼 수 있는 안심 AI 육아 상담 비서를 만나보세요.",
-  ogImage: "/images/edu-rooms/TalkMedia_i_88239f1cd4c2.jpeg.jpeg",
+    "0–6세 보호자를 위한 몬테소리 교육 블로그. 연령과 주제별로 가정 활동, 준비된 환경, 교구 사용법을 찾아보세요.",
+  ogImage: "/images/blog/prepared-home.webp",
   locale: "ko_KR",
   language: "ko-KR",
   // 검색엔진 소유확인 토큰: 등록 후 발급받은 값을 채우면 자동으로 <meta>가 출력된다.

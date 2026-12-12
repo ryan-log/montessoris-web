@@ -15,7 +15,7 @@ export default function CounselPage() {
   }
 
   return (
-    <main className="relative min-h-[100dvh] w-full bg-gradient-to-tr from-stone-100 via-[#f5f7f6] to-[#ecf2ef] overflow-hidden sm:p-6 md:p-8 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(360px,500px)] lg:items-center lg:gap-10 xl:gap-16">
+    <div className="relative min-h-[100dvh] w-full bg-gradient-to-tr from-stone-100 via-[#f5f7f6] to-[#ecf2ef] overflow-hidden sm:p-6 md:p-8 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(360px,500px)] lg:items-center lg:gap-10 xl:gap-16">
       <section className="relative z-10 hidden max-w-xl justify-self-end lg:block">
         <p className="mb-4 text-sm font-semibold text-[#4e7a66]">
           24시간 무료 AI 몬테소리 육아 상담
@@ -39,6 +39,6 @@ export default function CounselPage() {
       <div className="relative z-10 w-full h-[100dvh] sm:h-auto sm:flex sm:items-center sm:justify-center animate-in fade-in duration-500">
         <CounselPanel isPage={true} onClose={handleClose} />
       </div>
-    </main>
+    </div>
   )
 }

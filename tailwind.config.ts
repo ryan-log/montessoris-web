@@ -32,10 +32,12 @@ const config: Config = {
         beech: "#C28E5C",
       },
       fontFamily: {
-        display: ["var(--font-display)", "Hahmlet", "serif"],
+        display: ["Noto Serif KR", "AppleMyungjo", "Batang", "Georgia", "serif"],
         sans: [
           "var(--font-sans)",
-          "IBM Plex Sans KR",
+          "Noto Sans KR",
+          "Apple SD Gothic Neo",
+          "Malgun Gothic",
           "system-ui",
           "sans-serif",
         ],

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  CounselRequestError,
   fetchSessionHistory,
   sendChatMessage,
 } from './chatApi';
@@ -9,6 +10,7 @@ import { loadStoredSessionId, persistSessionId } from './chatStorage';
 import {
   trackCounselConversationStarted,
   trackCounselError,
+  trackCounselFirstReplyReceived,
   trackCounselMessageSent,
   trackCounselReplyReceived,
   trackCounselReset,
@@ -32,14 +34,16 @@ const WELCOME: ChatMessage = {
 };
 
 export function useChatSession() {
-  const [sessionId, setSessionId] = useState<string | null>(() => loadStoredSessionId());
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
-  const [status, setStatus] = useState<ChatStatus>(sessionId ? 'restoring' : 'idle');
+  const [status, setStatus] = useState<ChatStatus>('restoring');
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const seqRef = useRef(1);
   // 이번 방문에서 사용자가 보낸 메시지 누적 수 (analytics 용).
   const sentCountRef = useRef(0);
+  const startedFromExistingRef = useRef(false);
+  const firstAnswerRef = useRef(false);
 
   const nextId = () => `m-${seqRef.current++}`;
 
@@ -49,17 +53,18 @@ export function useChatSession() {
   // abort 로 인한 실패에는 sessionId 를 지우지 않는다(재mount 가 다시 복원).
   useEffect(() => {
     const stored = loadStoredSessionId();
-    if (!stored) return;
-
     const controller = new AbortController();
-    fetchSessionHistory({ sessionId: stored, signal: controller.signal })
+    const previous = stored
+      ? fetchSessionHistory({ sessionId: stored, signal: controller.signal })
+      : Promise.resolve(null);
+    previous
       .then((history) => {
         if (controller.signal.aborted) return;
         if (history && history.messages.length > 0) {
           setSessionId(history.sessionId);
           persistSessionId(history.sessionId);
           setMessages([WELCOME, ...history.messages]);
-        } else {
+        } else if (stored) {
           persistSessionId(null);
           setSessionId(null);
         }
@@ -90,18 +95,22 @@ export function useChatSession() {
       const messageIndex = (sentCountRef.current += 1);
       const resumed = !!sessionId;
       trackCounselMessageSent(messageIndex, resumed);
-      if (messageIndex === 1) trackCounselConversationStarted(resumed);
+      if (messageIndex === 1) {
+        startedFromExistingRef.current = resumed;
+        trackCounselConversationStarted(resumed);
+      }
 
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
       try {
-        const { sessionId: newSid, content, followUps } = await sendChatMessage({
+        const { sessionId: newSid, content, followUps, hasAnswer } = await sendChatMessage({
           sessionId,
           userMessage: trimmed,
           signal: controller.signal,
         });
+        if (controller.signal.aborted) return;
         if (newSid && newSid !== sessionId) {
           setSessionId(newSid);
           persistSessionId(newSid);
@@ -111,9 +120,17 @@ export function useChatSession() {
           { id: nextId(), role: 'assistant', content, followUps },
         ]);
         setStatus('idle');
-        trackCounselReplyReceived(messageIndex);
+        if (hasAnswer) {
+          trackCounselReplyReceived(messageIndex);
+          if (!firstAnswerRef.current) {
+            firstAnswerRef.current = true;
+            trackCounselFirstReplyReceived(startedFromExistingRef.current);
+          }
+        } else {
+          trackCounselError('invalid_response');
+        }
       } catch (e) {
-        if (e instanceof DOMException && e.name === 'AbortError') return;
+        if (controller.signal.aborted || (e instanceof DOMException && e.name === 'AbortError')) return;
         const message = e instanceof Error ? e.message : '잠시 후 다시 이야기 나눠요.';
         setError(message);
         setMessages((prev) => [
@@ -121,7 +138,7 @@ export function useChatSession() {
           { id: nextId(), role: 'assistant', content: message, isError: true },
         ]);
         setStatus('error');
-        trackCounselError(message);
+        trackCounselError(e instanceof CounselRequestError ? e.code : 'unexpected');
       }
     },
     [sessionId, status],
@@ -135,6 +152,8 @@ export function useChatSession() {
     setStatus('idle');
     setError(null);
     sentCountRef.current = 0;
+    firstAnswerRef.current = false;
+    startedFromExistingRef.current = false;
     trackCounselReset();
   }, []);
 
