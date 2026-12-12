@@ -1,4 +1,3 @@
-import { sendGTMEvent } from "@next/third-parties/google"
 import type { CounselErrorCode } from "@/features/counsel/chatApi"
 
 /**
@@ -11,11 +10,16 @@ import type { CounselErrorCode } from "@/features/counsel/chatApi"
  *   수동 page_view 를 추가하면 이중 집계된다.
  * - 모든 호출부는 'use client' 컴포넌트의 effect/handler 안 → 클라이언트에서만 실행.
  *
- * GTM(GTM-PZRT52KL)은 프로덕션에서만 마운트되지만, sendGTMEvent 는
- * window.dataLayer 를 안전하게 초기화하므로 환경 게이팅 없이 호출해도 무해하다.
+ * 프로덕션 레이아웃이 태그를 불러오기 전에 이벤트가 발생해도 브라우저 큐에 보관한다.
  */
 
 type GtmParams = Record<string, string | number | boolean | undefined>
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[]
+  }
+}
 
 function track(event: string, params: GtmParams = {}) {
   // undefined 값은 dataLayer 를 어지럽히지 않도록 제거
@@ -23,7 +27,7 @@ function track(event: string, params: GtmParams = {}) {
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined) clean[k] = v
   }
-  sendGTMEvent({ event, ...clean })
+  (window.dataLayer ??= []).push({ event, ...clean })
 }
 
 /* ── 상담 위젯 (AI 육아 상담) ─────────────────────────────── */

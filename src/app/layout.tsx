@@ -6,7 +6,6 @@ import Footer from "@/components/Footer"
 import GoogleAdsense from "@/components/GoogleAdsense"
 import "./globals.css"
 import CounselWidget from "@/features/counsel/CounselWidget"
-import { GoogleTagManager } from "@next/third-parties/google"
 import { absoluteUrl, siteConfig } from "@/lib/site"
 
 // Use the bundled font for Latin text and system Korean fonts for CJK.
@@ -23,6 +22,9 @@ const geistMono = localFont({
   variable: "--font-mono",
   weight: "100 900",
 })
+
+const gtmContainer = "GTM-PZRT52KL"
+const gtmOrigin = "https://www.googletagmanager.com"
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -89,6 +91,17 @@ export default function RootLayout({
       <head>
         {isProduction && (
           <>
+            <script
+              id="montessoris-gtm-init"
+              dangerouslySetInnerHTML={{
+                __html: "window.dataLayer = window.dataLayer || []; window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});",
+              }}
+            />
+            <script defer src={`${gtmOrigin}/gtm.js?id=${gtmContainer}`} />
+          </>
+        )}
+        {isProduction && (
+          <>
             <link
               rel="preconnect"
               href="https://pagead2.googlesyndication.com"
@@ -106,7 +119,7 @@ export default function RootLayout({
         {isProduction && (
           <noscript>
             <iframe
-              src="https://www.googletagmanager.com/ns.html?id=GTM-PZRT52KL"
+              src={`${gtmOrigin}/ns.html?id=${gtmContainer}`}
               height="0"
               width="0"
               style={{ display: "none", visibility: "hidden" }}
@@ -114,7 +127,6 @@ export default function RootLayout({
           </noscript>
         )}
         {/* End Google Tag Manager (noscript) */}
-        {isProduction && <GoogleTagManager gtmId="GTM-PZRT52KL" />}
         <Header />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
