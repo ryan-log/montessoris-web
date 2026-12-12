@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
+import Script from "next/script"
 import Header from "@/components/Header"
 import Footer from "@/components/Footer"
 import GoogleAdsense from "@/components/GoogleAdsense"
@@ -91,17 +92,6 @@ export default function RootLayout({
       <head>
         {isProduction && (
           <>
-            <script
-              id="montessoris-gtm-init"
-              dangerouslySetInnerHTML={{
-                __html: "window.dataLayer = window.dataLayer || []; window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});",
-              }}
-            />
-            <script defer src={`${gtmOrigin}/gtm.js?id=${gtmContainer}`} />
-          </>
-        )}
-        {isProduction && (
-          <>
             <link
               rel="preconnect"
               href="https://pagead2.googlesyndication.com"
@@ -127,6 +117,22 @@ export default function RootLayout({
           </noscript>
         )}
         {/* End Google Tag Manager (noscript) */}
+        {isProduction && (
+          <Script id="montessoris-gtm-fallback" strategy="afterInteractive">
+            {`
+              (() => {
+                const dataLayer = window.dataLayer ||= [];
+                if (dataLayer.some(entry => entry?.event === "gtm.js")) return;
+
+                dataLayer.unshift({ "gtm.start": Date.now(), event: "gtm.js" });
+                const container = document.createElement("script");
+                container.async = true;
+                container.src = "${gtmOrigin}/gtm.js?id=${gtmContainer}";
+                document.head.appendChild(container);
+              })();
+            `}
+          </Script>
+        )}
         <Header />
         <main id="main-content" tabIndex={-1}>{children}</main>
         <Footer />
